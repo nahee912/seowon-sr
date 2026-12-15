@@ -940,6 +940,24 @@ function speakTTS(text){
     return true;
   }catch(e){ return false; }
 }
+function startSeg(a, key, seg, allowTTS){
+  try{
+    applySpriteBlob();
+    a.currentTime = seg[0];
+    if(Math.abs(a.currentTime - seg[0]) > 0.15){
+      if(allowTTS) speakTTS(key);
+      return false;
+    }
+    clearTimeout(spriteTimer); spriteTimer = 0;
+    spriteEnd = seg[1];
+    const pr = a.play();
+    if(pr && typeof pr.catch === 'function'){
+      pr.catch(function(){ stopSprite(); if(allowTTS) speakTTS(key); });
+    }
+    spriteTimer = setTimeout(stopSprite, Math.max(300, Math.round((seg[1] - seg[0]) * 1000) + 250));
+    return true;
+  }catch(e){ return false; }
+}
 function playSprite(key){
   const seg = SPRITE_SEG[key];
   if(!seg) return false;
@@ -951,9 +969,10 @@ function playSprite(key){
     applySpriteBlob();
     a.currentTime = seg[0];            /* 버튼 탭 안에서 바로: 자동재생 정책 통과 */
     if(Math.abs(a.currentTime - seg[0]) > 0.15){
-      /* 위치 이동이 안 되면 이대로 재생할 때 다른 단어가 나와요 → 재생하지 않고 다음 방법으로 */
+      /* 위치 이동이 안 되면 이대로 재생할 때 다른 단어가 나와요 → 잠시 뒤 다시 시도 */
       stopSprite();
-      return false;
+      setTimeout(function(){ startSeg(a, key, seg, true); }, 350);
+      return true;
     }
     spriteEnd = seg[1];
     const pr = a.play();

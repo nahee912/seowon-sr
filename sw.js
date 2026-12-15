@@ -1,5 +1,5 @@
 /* 서원 SR 영어 마스터 — 오프라인 캐시 서비스워커 */
-const CACHE = 'seowon-sr-v2';
+const CACHE = 'seowon-sr-v3';
 const ASSETS = [
   './',
   'index.html',
