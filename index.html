@@ -215,6 +215,16 @@ input{font-family:inherit}
 .badge b{font-family:var(--disp); font-size:45px; color:#fff; font-weight:400; text-shadow:0 2px 0 rgba(0,0,0,.16); line-height:1}
 .badge.sm{width:46px; height:46px; border-radius:15px; margin:0; box-shadow:none; flex:none}
 .badge.sm b{font-size:20px}
+.photo{
+  display:block; width:164px; height:164px; border-radius:30px; margin:12px 0 4px; flex:none;
+  background-color:#F4EBD9; background-repeat:no-repeat;
+  box-shadow:0 8px 18px rgba(90,65,35,.22), 0 0 0 3px rgba(255,255,255,.9), 0 0 0 4.5px rgba(120,100,70,.16);
+}
+.photo.sm{width:54px; height:54px; border-radius:17px; margin:0; box-shadow:0 2px 6px rgba(90,65,35,.25), 0 0 0 2.5px rgba(255,255,255,.9)}
+@media (prefers-color-scheme: dark){
+  .photo{box-shadow:0 8px 18px rgba(0,0,0,.45), 0 0 0 3px rgba(255,255,255,.16)}
+  .photo.sm{box-shadow:0 2px 6px rgba(0,0,0,.45), 0 0 0 2px rgba(255,255,255,.16)}
+}
 .cword{
   font-family:var(--disp); font-size:clamp(30px,10vw,43px); line-height:1.12; text-align:center;
   letter-spacing:-.6px; word-break:break-word; margin:4px 0 0; max-width:100%;
@@ -300,15 +310,15 @@ input{font-family:inherit}
 .qchip.on small{color:rgba(255,255,255,.82)}
 .qchip.on.gold{background:linear-gradient(180deg,var(--gold),#D99323); border-color:#C08520; color:#3B2A0D; box-shadow:0 3px 0 #A9731B}
 .qchip.on.gold small{color:#7A5A1C}
-.qtypes{display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:11px}
+.qtypes{display:grid; grid-template-columns:repeat(3, 1fr); gap:7px; margin-top:11px}
 .qtype{
-  display:flex; flex-direction:column; align-items:center; gap:3px; padding:12px 6px 11px;
+  display:flex; flex-direction:column; align-items:center; gap:3px; padding:11px 3px 10px;
   border-radius:18px; border:2px solid var(--line); background:var(--paper);
-  font-family:var(--disp); font-size:13.5px; line-height:1.25; color:var(--ink); text-align:center;
+  font-family:var(--disp); font-size:12.5px; line-height:1.25; color:var(--ink); text-align:center;
   transition:border-color .15s, background .15s, transform .12s;
 }
-.qtype svg{width:52px; height:52px}
-.qtype span{font-family:Pretendard,sans-serif; font-size:10.5px; color:var(--muted); line-height:1.3}
+.qtype svg{width:46px; height:46px}
+.qtype span{font-family:Pretendard,sans-serif; font-size:9.5px; color:var(--muted); line-height:1.3}
 .qtype.on{border-color:var(--teal); background:var(--teal-soft); box-shadow:0 0 0 3px var(--teal-soft)}
 .qtype:active{transform:scale(.985)}
 .gobtn{
@@ -367,6 +377,11 @@ input{font-family:inherit}
 @media (prefers-color-scheme: dark){ .opt.ok{background:rgba(75,203,143,.2)} }
 .opt.no{background:var(--no-soft); border-color:var(--no); color:var(--no)}
 .opt.dim{opacity:.42}
+.opts.photos{grid-template-columns:1fr 1fr; gap:10px}
+.opt.photoopt{padding:0; border-width:3px; border-radius:20px; overflow:hidden; aspect-ratio:1/1; background:var(--card)}
+.opt.photoopt .qphoto{display:block; width:100%; height:100%; background-repeat:no-repeat; background-color:#F4EBD9}
+.opt.photoopt.ok{box-shadow:0 0 0 4px rgba(75,203,143,.35)}
+.opt.photoopt.dim{opacity:.62}
 .hintset{
   margin:12px 14px 0; padding:11px 13px; border-radius:15px; background:var(--gold-soft);
   border:1.5px solid rgba(242,169,59,.4); color:var(--ink2); font-size:12.5px; line-height:1.45;
@@ -689,6 +704,18 @@ input{font-family:inherit}
             <b>단어 보고<br>뜻 찾기</b>
             <span>뜻 네 개 중에 골라요</span>
           </button>
+          <button class="qtype" data-type="C">
+            <svg viewBox="0 0 60 60" aria-hidden="true">
+              <rect x="7" y="10" width="30" height="22" rx="4" fill="#FFF6E2" stroke="#2A9384" stroke-width="2.4"/>
+              <circle cx="17" cy="21" r="3" fill="#37A493"/>
+              <path d="M14 28l6-5 5 4 4-3 5 4" fill="none" stroke="#2A9384" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="23" y="28" width="30" height="22" rx="4" fill="#FFD262" stroke="#C2801B" stroke-width="2.2"/>
+              <path d="M27 38h22M27 44h14" stroke="#8A5A12" stroke-width="2.4" stroke-linecap="round"/>
+              <text x="44" y="22" font-size="16" font-family="Jua,sans-serif" fill="#2A9384">?</text>
+            </svg>
+            <b>단어 보고<br>사진 고르기</b>
+            <span>실사 사진 네 개 중에</span>
+          </button>
         </div>
         <p class="cap" id="q-hintcap">맞힐 때까지 다시 고를 수 있어요.</p>
       </div>
@@ -996,6 +1023,22 @@ function sayText(text){
 
 /* ═══════════ 단어 데이터 ═══════════ */
 const WORDS = DATA.map(a => ({ no:a[0], w:a[1], cefr:a[2], def:a[3], ko:a[4], hint:a[5], unit:Math.floor((a[0]-1)/30)+1 }));
+/* 단원별 실사 사진 스프라이트(img/s1.webp ~ s20.webp): 6열, 30단어/단원 */
+const PHOTO = (function(){
+  const m = Object.create(null), COLS = 6, PER = 30;
+  for(const w of WORDS){
+    const i = w.no - 1, u = Math.floor(i / PER) + 1, k = i % PER;
+    const cnt = Math.min(PER, TOTAL - (u - 1) * PER), rows = Math.ceil(cnt / COLS);
+    const col = k % COLS, row = Math.floor(k / COLS);
+    m[w.no] = { url:'img/s' + u + '.webp', x:(col / (COLS - 1) * 100), y:row ? (row / (rows - 1) * 100) : 0, sy:rows * 100 };
+  }
+  return m;
+})();
+function photoStyle(no){
+  const p = PHOTO[no];
+  if(!p) return '';
+  return 'background-image:url(' + p.url + ');background-size:600% ' + p.sy + '%;background-position:' + p.x + '% ' + p.y + '%';
+}
 const TOTAL = WORDS.length;
 const UNITS = Math.ceil(TOTAL/30);
 const WMETA = {};
@@ -1080,13 +1123,12 @@ const Vocab = (function(){
   }
   function cardHTML(w){
     const h = hueOf(w.unit);
-    const initial = esc(w.w.charAt(0).toUpperCase());
     const meta = '<div class="cmeta"><span>No.' + w.no + '</span><span class="cefr">' + esc(w.cefr) + '</span><span>' + w.unit + '단원</span></div>';
     if(!S.back){
       return '<div class="deck"><article class="card" id="v-card" style="--h:' + h + '">'
         + '<span class="tape"></span>' + meta
         + '<div class="cmain">'
-        + '<div class="badge"><b>' + initial + '</b></div>'
+        + '<div class="photo" role="img" aria-label="' + esc(w.w) + ' 사진" style="' + photoStyle(w.no) + '"></div>'
         + '<h1 class="cword">' + esc(w.w) + '</h1>'
         + '<p class="ctap">카드를 톡 누르면 뜻이 보여요</p>'
         + '</div>'
@@ -1096,7 +1138,7 @@ const Vocab = (function(){
     return '<div class="deck"><article class="card back" id="v-card" style="--h:' + h + '">'
       + '<span class="tape"></span>' + meta
       + '<div class="cmain back">'
-      + '<div class="crow"><span class="badge sm"><b>' + initial + '</b></span><h1 class="cword sm">' + esc(w.w) + '</h1></div>'
+      + '<div class="crow"><span class="photo sm" role="img" aria-label="' + esc(w.w) + ' 사진" style="' + photoStyle(w.no) + '"></span><h1 class="cword sm">' + esc(w.w) + '</h1></div>'
       + '<p class="lbl">ENGLISH</p><p class="cdef">' + esc(w.def) + '</p>'
       + '<p class="lbl">우리말</p><p class="cko">' + esc(w.ko) + '</p>'
       + '<div class="chint">' + esc(w.hint) + '</div>'
@@ -1244,7 +1286,7 @@ const Quiz = (function(){
   }
   function scopeKey(){ return (ST.scope.type === 'unit') ? ('u' + ST.scope.unit) : ST.scope.type; }
   function bestKey(){ return 'qbest.' + scopeKey() + '.' + ST.type; }
-  function typeName(t){ return t === 'A' ? '뜻→단어' : '단어→뜻'; }
+  function typeName(t){ return t === 'A' ? '뜻→단어' : (t === 'C' ? '단어→사진' : '단어→뜻'); }
 
   function buildScopes(){
     let html = '<button class="qchip ' + (ST.scope.type === 'all' ? 'on' : '') + '" data-s="all">전체<small>' + TOTAL + '</small></button>'
@@ -1328,6 +1370,16 @@ const Quiz = (function(){
         + '<div class="opts two" id="q-opts">'
         + kids.map(w => '<button class="opt" data-no="' + w.no + '">' + esc(w.w) + '</button>').join('')
         + '</div>';
+    } else if(ST.type === 'C'){
+      const kids = shuffle([target].concat(distractors(target, 3)));
+      $('q-card').innerHTML = face
+        + '<p class="ask">이 단어에 맞는 사진을 골라요</p>'
+        + '<p class="qword">' + esc(target.w) + '</p>'
+        + '<div class="sayrow"><button class="saybtn" data-say="' + target.no + '">' + ICON_SPEAK + '발음 듣기</button></div>'
+        + '</div>'
+        + '<div class="opts photos" id="q-opts">'
+        + kids.map(w => '<button class="opt photoopt" data-no="' + w.no + '" aria-label="사진 고르기"><span class="qphoto" role="img" aria-label="' + esc(w.w) + ' 사진" style="' + photoStyle(w.no) + '"></span></button>').join('')
+        + '</div>';
     } else {
       const kids = shuffle([target.ko].concat(koOptions(target, 3)));
       $('q-card').innerHTML = face
@@ -1347,7 +1399,7 @@ const Quiz = (function(){
     const b = e.target.closest('.opt');
     if(!b || ST.answered) return;
     const target = ST.queue[ST.i];
-    const right = (ST.type === 'A') ? (+b.dataset.no === target.no) : (b.dataset.ko === target.ko);
+    const right = (ST.type === 'A' || ST.type === 'C') ? (+b.dataset.no === target.no) : (b.dataset.ko === target.ko);
     if(right){
       ST.answered = true;
       ST.score++; ST.marks[ST.i] = true;

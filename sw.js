@@ -1,5 +1,5 @@
 /* 서원 SR 영어 마스터 — 오프라인 캐시 서비스워커 */
-const CACHE = 'seowon-sr-v3';
+const CACHE = 'seowon-sr-v4';
 const ASSETS = [
   './',
   'index.html',
@@ -10,6 +10,7 @@ const ASSETS = [
   'icons/maskable-512.png',
   'icons/apple-touch-icon.png'
 ];
+for (let u = 1; u <= 20; u++) ASSETS.push('img/s' + u + '.webp');
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -40,16 +41,19 @@ self.addEventListener('fetch', event => {
     return;
   }
 
+  // 화면(index.html)은 네트워크 우선 — 새 버전이 바로 반영되고, 오프라인일 때만 캐시로 엽니다.
   if (req.mode === 'navigate') {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE);
-      const hit = await cache.match('index.html');
-      const net = fetch(req).then(res => {
+      try {
+        const res = await fetch(req);
         if (res && res.ok) cache.put('index.html', res.clone()).catch(() => {});
         return res;
-      }).catch(() => null);
-      return hit || (await net) || new Response('오프라인 상태예요. 한 번 열어 두면 이 화면은 그대로 열립니다.',
-        { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+      } catch (e) {
+        const hit = await cache.match('index.html');
+        return hit || new Response('오프라인 상태예요. 한 번 열어 두면 이 화면은 그대로 열립니다.',
+          { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+      }
     })());
     return;
   }
