@@ -1023,6 +1023,11 @@ function sayText(text){
 
 /* ═══════════ 단어 데이터 ═══════════ */
 const WORDS = DATA.map(a => ({ no:a[0], w:a[1], cefr:a[2], def:a[3], ko:a[4], hint:a[5], unit:Math.floor((a[0]-1)/30)+1 }));
+const TOTAL = WORDS.length;
+const UNITS = Math.ceil(TOTAL/30);
+const WMETA = {};
+const IDX = {};
+WORDS.forEach(w => { WMETA[w.no] = [w.w, w.ko]; IDX[w.w.toLowerCase()] = w.no; });
 /* 단원별 실사 사진 스프라이트(img/s1.webp ~ s20.webp): 6열, 30단어/단원 */
 const PHOTO = (function(){
   const m = Object.create(null), COLS = 6, PER = 30;
@@ -1039,11 +1044,6 @@ function photoStyle(no){
   if(!p) return '';
   return 'background-image:url(' + p.url + ');background-size:600% ' + p.sy + '%;background-position:' + p.x + '% ' + p.y + '%';
 }
-const TOTAL = WORDS.length;
-const UNITS = Math.ceil(TOTAL/30);
-const WMETA = {};
-const IDX = {};
-WORDS.forEach(w => { WMETA[w.no] = [w.w, w.ko]; IDX[w.w.toLowerCase()] = w.no; });
 
 /* ═══════════ 외운 단어(별) ═══════════ */
 const Stars = (function(){
